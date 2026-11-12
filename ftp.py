@@ -1,10 +1,12 @@
 from discord.ext import commands
 
-from app import command
+from app import App, command
+
 
 class Ftp(commands.Cog):
-    def __init__(self, app):
-        self.app = app
+    def __init__(self, app: App):
+        self.app: App = app
+
     @command(help='Get information on using Pastabot\'s FTP')
     async def ftp(self, ctx):
         ip = self.app.get_ip()
