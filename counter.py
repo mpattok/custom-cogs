@@ -18,13 +18,13 @@ class Counter(commands.Cog):
         return self.app.config['count'].value(int)
 
     @command(help='Get the lily counter')
-    async def lils(self, ctx):
+    async def lils(self, ctx) -> None:
         await ctx.send(await self.get_count())
 
     @command(help='Increment the lily counter', auth=Auth.TRUSTED)
-    async def lilsplus(self, ctx):
+    async def lilsplus(self, ctx) -> None:
         await ctx.send(str(await self.incr()))
 
     @command(help='Decrement the lily counter', auth=Auth.TRUSTED)
-    async def lilsminus(self, ctx):
+    async def lilsminus(self, ctx) -> None:
         await ctx.send(str(await self.incr(-1)))

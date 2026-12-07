@@ -8,7 +8,7 @@ class Ftp(commands.Cog):
         self.app: App = app
 
     @command(help='Get information on using Pastabot\'s FTP')
-    async def ftp(self, ctx):
+    async def ftp(self, ctx) -> None:
         ip = self.app.get_ip()
         msg = f"""To use Pastabot's FTP server, use this info in your FTP client (e.g., Filezilla):
 - Host: {ip}

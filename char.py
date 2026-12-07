@@ -29,12 +29,12 @@ class Char(commands.Cog):
         return 1 - math.exp(-t / 60)
 
     @command(auth=Auth.MODERATOR)
-    async def charimg(self, ctx):
+    async def charimg(self, ctx) -> None:
         self.no_images = not self.no_images
         await ctx.send(f'char can{"not" if self.no_images else ""} send images')
 
     @commands.Cog.listener()
-    async def on_message(self, msg):
+    async def on_message(self, msg) -> None:
         ctx = await self.app.bot.get_context(msg)
         # pleading face
         if "🥺" in msg.content:

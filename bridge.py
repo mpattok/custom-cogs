@@ -9,7 +9,7 @@ class BridgeHelper(commands.Cog):
         self.app: App = app
 
     @commands.Cog.listener()
-    async def on_message(self, msg):
+    async def on_message(self, msg) -> None:
         if msg.webhook_id is not None:
             ctx = await self.app.bot.get_context(msg)
             await self.app.bot.invoke(ctx)
