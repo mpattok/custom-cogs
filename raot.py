@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 import discord
 from discord.ext import commands
@@ -34,6 +36,9 @@ class RAOT(commands.Cog):
                     players[raot_id].names.append(name)
             return list(map(lambda raot_id: players[raot_id], players))
 
+        def __iter__(self):
+            return iter(self.rows)
+
     def __init__(self, app: App):
         self.app = app
         self.db: RAOT.DB | None = None
@@ -59,9 +64,9 @@ class RAOT(commands.Cog):
             return
         self.db.conn.sql('SELECT * FROM raot').write_csv(self.db.path)
 
-    def select(self, id: str | list[str] | None = None, discord: str | list[str] | None = None, name: str | list[str] | None = None) -> list[RAOT.Player]:
+    def select(self, id: str | list[str] | None = None, discord: str | list[str] | None = None, name: str | list[str] | None = None) -> RAOT.Rows:
         if self.db is None:
-            return RAOT.Rows([]).to_players()
+            return RAOT.Rows([])
         wheres = []
         params = []
         for arg, col in ((id, 'raot_id'), (discord, 'discord_id'), (name, 'name')):
@@ -71,16 +76,24 @@ class RAOT(commands.Cog):
                 wheres.append(f'LOWER({col}) = ?')
                 params.append(arg.lower())
                 continue
+            assert isinstance(arg, list), f'RAOT.select: {col} is {type(arg)}'
             wheres.append(f'LOWER({col}) in (SELECT UNNEST(?))')
             params.append(list(map(str.lower, arg)))
         if len(wheres) == 0:
             return RAOT.Rows(
                 self.db.conn.execute('SELECT * FROM raot').fetchall()
-            ).to_players()
+            )
         return RAOT.Rows(self.db.conn.execute(f"""
                 SELECT * FROM raot
                   WHERE {' AND '.join(wheres)}
-            """, params).fetchall()).to_players()
+            """, params).fetchall())
+
+    def fetch(self, rows: RAOT.Rows) -> list[RAOT.Player]:
+        expanded = [row for (raot_id, _, _) in rows for row in self.select(id=raot_id)]
+        return RAOT.Rows(expanded).to_players()
+
+    def search(self, *args, **kwargs) -> list[RAOT.Player]:
+        return self.fetch(self.select(*args, **kwargs))
 
     @staticmethod
     def parse_list(raot_list: str) -> list[tuple[str, str, str]]:
@@ -122,7 +135,7 @@ class RAOT(commands.Cog):
                             players))
 
     async def query_and_send(self, ctx, method, *args, **kwargs):
-        players = method(self, *args, **kwargs)
+        players = method(*args, **kwargs)
         msg = RAOT.str_of_players(players)
         await self.app.buffer_send(ctx, msg)
 
@@ -132,7 +145,7 @@ class RAOT(commands.Cog):
 
     @command(help='Search a RAOT player by their name')
     async def name(self, ctx, name) -> None:
-        await self.query_and_send(ctx, self.select, name=name)
+        await self.query_and_send(ctx, self.search, name=name)
 
     @command(help='Check the DB for matches in an entire lobby from RAOT\'s list command')
     async def list(self, ctx, raot_list) -> None:
