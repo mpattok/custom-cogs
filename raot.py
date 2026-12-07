@@ -89,8 +89,7 @@ class RAOT(commands.Cog):
             """, params).fetchall())
 
     def fetch(self, rows: RAOT.Rows) -> list[RAOT.Player]:
-        expanded = [row for (raot_id, _, _) in rows for row in self.select(id=raot_id)]
-        return RAOT.Rows(expanded).to_players()
+        return self.select(id=[raot_id for (raot_id, _, _) in rows]).to_players()
 
     def search(self, *args, **kwargs) -> list[RAOT.Player]:
         return self.fetch(self.select(*args, **kwargs))
@@ -123,7 +122,7 @@ class RAOT(commands.Cog):
         if players != [] and update:
             self._insert(players)
             self.save()
-        return self.select(id=[raot_id for (raot_id, _, _) in players])
+        return self.select(id=[raot_id for (raot_id, _, _) in players]).to_players()
 
     @staticmethod
     def str_of_players(players: list[RAOT.Player]) -> str:
